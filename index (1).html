@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shreyuuu's Flix</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#141414;color:#fff;font-family:"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+  .screen{display:none;min-height:100vh}
+  .screen.active{display:block}
+
+  /* ---------- 1. INTRO ---------- */
+  #intro{background:#000;position:relative;height:100vh}
+  #intro.active{display:flex;align-items:center;justify-content:center}
+  #introVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+  .fallback{font-size:clamp(3rem,12vw,9rem);font-weight:900;letter-spacing:.05em;color:#e50914;animation:pop 2.5s ease forwards}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}40%{opacity:1}100%{transform:scale(1.15);opacity:1}}
+  #skip{position:absolute;right:24px;bottom:24px;z-index:5;background:rgba(0,0,0,.6);color:#fff;border:1px solid #fff;padding:10px 20px;cursor:pointer;font-size:1rem}
+  #skip:hover{background:#fff;color:#000}
+
+  /* ---------- 2. USER PAGE ---------- */
+  #profiles.active{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  #profiles h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:500;margin-bottom:40px}
+  .users{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}
+  .user{width:150px;cursor:pointer;color:#808080}
+  .user .avatar{width:150px;height:150px;border-radius:6px;border:3px solid transparent;display:flex;align-items:center;justify-content:center;font-size:3.5rem;font-weight:700;color:#fff}
+  .user:hover{color:#fff}
+  .user:hover .avatar{border-color:#fff}
+  .user p{margin-top:12px;font-size:1.2rem}
+  .a1{background:#3b82f6}.a2{background:#e50914}.a3{background:#f5b301}.a4{background:#10b981}
+  .manage{margin-top:60px;border:1px solid #808080;color:#808080;padding:10px 28px;letter-spacing:.15em;cursor:pointer;background:none;font-size:1rem}
+  .manage:hover{color:#fff;border-color:#fff}
+
+  /* ---------- 3. HOME ---------- */
+  nav{position:fixed;top:0;left:0;right:0;z-index:20;height:68px;padding:0 4%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(0,0,0,.85),transparent);transition:background .3s}
+  nav.solid{background:#141414}
+  .nav-left,.nav-right{display:flex;align-items:center;gap:22px}
+  .logo{color:#e50914;font-size:1.8rem;font-weight:900;letter-spacing:.04em;margin-right:14px}
+  nav a{color:#e5e5e5;text-decoration:none;font-size:.9rem}
+  nav a:hover{color:#b3b3b3}
+  nav a.on{color:#fff;font-weight:700}
+  .mini{width:32px;height:32px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  @media(max-width:760px){.nav-left a:not(.logo){display:none}}
+
+  .hero{position:relative;height:90vh;min-height:480px;background:#000;display:flex;align-items:flex-end}
+  .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#555;font-size:1.2rem;background:linear-gradient(135deg,#1f1f1f,#0a0a0a)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,#141414)}
+  .hero-info{position:relative;z-index:2;padding:0 4% 12vh;max-width:620px}
+  .hero-info h2{font-size:clamp(2rem,5vw,4rem);margin-bottom:14px}
+  .hero-info p{font-size:1.1rem;line-height:1.4;text-shadow:0 2px 6px #000}
+  .btns{margin-top:20px;display:flex;gap:12px}
+  .btn{border:none;border-radius:4px;padding:10px 28px;font-size:1.1rem;font-weight:700;cursor:pointer}
+  .play{background:#fff;color:#000}.play:hover{background:rgba(255,255,255,.75)}
+  .info{background:rgba(109,109,110,.7);color:#fff}.info:hover{background:rgba(109,109,110,.45)}
+
+  .rows{position:relative;z-index:3;margin-top:-10vh;padding-bottom:40px}
+  .row{padding:0 4%;margin-bottom:34px}
+  .row h3{font-size:1.4rem;margin-bottom:10px;font-weight:600}
+  .strip{display:flex;gap:6px;overflow-x:auto;padding:8px 0 14px;scroll-behavior:smooth;scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .card{flex:0 0 auto;width:240px;aspect-ratio:16/9;border-radius:4px;background:#2a2a2a;overflow:hidden;position:relative;cursor:pointer;transition:transform .25s}
+  .card:hover{transform:scale(1.12);z-index:5}
+  .card img{width:100%;height:100%;object-fit:cover;display:block}
+  .card span{position:absolute;left:10px;bottom:8px;font-size:.8rem;text-shadow:0 1px 4px #000}
+
+  footer{padding:80px 4% 100px;text-align:center;background:linear-gradient(#141414,#000)}
+  footer h1{font-size:clamp(2.5rem,9vw,8rem);line-height:1.05;font-weight:900;color:#e50914;letter-spacing:.02em;text-shadow:0 0 30px rgba(229,9,20,.45)}
+
+  /* ---------- START SCREEN ---------- */
+  #start{background:#000}
+  #start.active{display:flex;align-items:center;justify-content:center;height:100vh}
+  #startBtn{background:#e50914;color:#fff;border:none;padding:18px 48px;font-size:1.4rem;font-weight:700;border-radius:4px;cursor:pointer}
+  #startBtn:hover{background:#f6121d}
+
+  /* ---------- SOUND BUTTON ---------- */
+  #soundBtn{position:absolute;right:4%;bottom:14vh;z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid #fff;background:rgba(0,0,0,.5);color:#fff;font-size:1.2rem;cursor:pointer}
+  #soundBtn:hover{background:rgba(255,255,255,.2)}
+
+  /* ---------- POP-UP (MODAL) ---------- */
+  #modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:4vh 16px}
+  #modal.open{display:flex}
+  .m-box{width:100%;max-width:850px;background:#181818;border-radius:8px;overflow:hidden;position:relative;box-shadow:0 10px 60px #000;animation:mIn .25s ease}
+  @keyframes mIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+  .m-top{position:relative;aspect-ratio:16/9;background:#000}
+  .m-top img,.m-top video{width:100%;height:100%;object-fit:cover;display:block}
+  .m-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,#181818)}
+  .m-close{position:absolute;top:14px;right:14px;z-index:5;width:38px;height:38px;border-radius:50%;border:none;background:#181818;color:#fff;font-size:1.3rem;cursor:pointer}
+  .m-actions{position:absolute;left:36px;bottom:26px;z-index:4;display:flex;gap:10px;align-items:center}
+  .m-actions .btn{padding:8px 26px}
+  .circle{width:40px;height:40px;border-radius:50%;border:2px solid #808080;background:rgba(42,42,42,.7);color:#fff;font-size:1.1rem;cursor:pointer}
+  .circle:hover{border-color:#fff}
+  .m-body{padding:10px 36px 36px;display:grid;grid-template-columns:2fr 1fr;gap:30px}
+  .m-meta{display:flex;gap:12px;align-items:center;margin-bottom:14px;font-size:1rem}
+  .match{color:#46d369;font-weight:700}
+  .age{border:1px solid #888;padding:0 6px;font-size:.85rem;color:#ccc}
+  .m-body h2{font-size:1.8rem;margin-bottom:12px}
+  .m-body p{line-height:1.5;color:#ddd}
+  .m-side{font-size:.9rem;line-height:1.7;color:#bbb}
+  .m-side b{color:#777;font-weight:400}
+  @media(max-width:640px){.m-body{grid-template-columns:1fr;padding:10px 20px 24px}.m-actions{left:18px}}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. INTRO ============ -->
+<section id="start" class="screen active"><button id="startBtn">&#9654; Click to Enter</button></section>
+
+<section id="intro" class="screen">
+  <!-- Put your intro video file next to this html and name it intro.mp4 (or change the src below) -->
+  <video id="introVideo" src="intro.mp4" preload="auto" playsinline></video>
+  <div class="fallback" id="introFallback">SHREYUUU</div>
+  <button id="skip">Skip Intro</button>
+</section>
+
+<!-- ============ 2. USER PAGE ============ -->
+<section id="profiles" class="screen">
+  <h1>Who's watching?</h1>
+  <div class="users">
+    <div class="user" data-name="User 1" data-cls="a1"><div class="avatar a1">U1</div><p>User 1</p></div>
+    <div class="user" data-name="User 2" data-cls="a2"><div class="avatar a2">U2</div><p>User 2</p></div>
+    <div class="user" data-name="Shreyuuu" data-cls="a3"><div class="avatar a3">S</div><p>Shreyuuu</p></div>
+    <div class="user" data-name="User 3" data-cls="a4"><div class="avatar a4">U3</div><p>User 3</p></div>
+  </div>
+  <button class="manage">MANAGE PROFILES</button>
+</section>
+
+<!-- ============ 3. HOME SCREEN ============ -->
+<section id="home" class="screen">
+  <nav id="nav">
+    <div class="nav-left">
+      <span class="logo">SHREYUUU</span>
+      <a class="on" href="#">Home</a>
+      <a href="#">TV Shows</a>
+      <a href="#">Movies</a>
+      <a href="#">New &amp; Popular</a>
+      <a href="#">My List</a>
+    </div>
+    <div class="nav-right">
+      <a href="#">Search</a>
+      <a href="#">Kids</a>
+      <a href="#">&#128276;</a>
+      <div class="mini" id="navAvatar">U</div>
+    </div>
+  </nav>
+
+  <!-- HERO VIDEO: replace hero.mp4 with your own video -->
+  <div class="hero">
+    <video id="heroVideo" src="WhatsApp Video 2026-12-06 at 11.00.12 PM.mp4" preload="auto" loop playsinline></video>
+    <button id="soundBtn" title="Sound on/off">&#128266;</button>
+    <div class="placeholder" id="heroPh">Add your video: save it as hero.mp4 in this folder</div>
+    <div class="hero-info">
+      <h2>HOME</h2>
+      <p>Wherever I'm with you is my favourite place to be.<br> LOVE YOU SO MUCH BABY.</p>
+      <div class="btns">
+        <button class="btn play">&#9654; Play</button>
+        <button class="btn info">&#9432; More Info</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROWS: change the title text and the image src in each card -->
+  <div class="rows" id="rows"></div>
+
+  <footer>
+    <h1>HAPPY BIRTHDAY<br>SHREYUUU BABY</h1>
+  </footer>
+</section>
+
+
+<!-- ============ POP-UP (opens when a photo is clicked) ============ -->
+<div id="modal">
+  <div class="m-box">
+    <button class="m-close" id="mClose">&#10005;</button>
+    <div class="m-top">
+      <img id="mImg" src="" alt="">
+      <video id="mVideo" playsinline controls style="display:none"></video>
+      <div class="m-actions">
+        <button class="btn play" id="mPlay">&#9654; Play</button>
+        <button class="circle" title="Add to My List">+</button>
+        <button class="circle" title="Like">&#128077;</button>
+      </div>
+    </div>
+    <div class="m-body">
+      <div>
+        <div class="m-meta"><span class="match">98% Match</span><span id="mYear">2026</span><span class="age">U/A 16+</span><span>HD</span></div>
+        <h2 id="mTitle"></h2>
+        <p id="mDesc"></p>
+      </div>
+      <div class="m-side">
+        <div><b>Row: </b><span id="mRow"></span></div>
+        <div><b>Starring: </b>Shreyuuu</div>
+        <div><b>Genre: </b>Memories</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ----- ROW NAMES + IMAGES (edit these) -----
+  // Put your pictures in a folder called "images" and list the file names, or paste any image URL.
+  // Each photo: src = image file, title = name shown in the pop-up, desc = description,
+  // video (optional) = a video file that plays when you press Play in the pop-up.
+  function photos(start, n){
+    return Array.from({length:n}, (_,i) => ({
+      src: "images/" + (start+i) + ".jpeg",
+      title: " " ,
+      desc: "Write your memory or message for this photo here.",
+      video: ""            // e.g. "videos/1.mp4"
+    }));
+  }
+  const rows = [
+    { title: "Mirror selfies & cozy hugs", items: photos(1,7) },
+    { title: "Going outt & candid moments", items: photos(8,7) },
+    { title: "Birthday cake & celebrations", items: photos(15,7) },
+    { title: "Navratri night", items: photos(22,7) },
+    { title: "Traditional moments", items: photos(29,7) },
+    { title: "Fun memories", items: photos(36,7) },
+   
+   ];
+
+  const rowsEl = document.getElementById("rows");
+  rows.forEach((r, ri) => {
+    const d = document.createElement("div");
+    d.className = "row";
+    d.innerHTML = `<h3>${r.title}</h3><div class="strip">` +
+      r.items.map((it,i) => `<div class="card" data-r="${ri}" data-i="${i}"><img src="${it.src}" alt="" onerror="this.style.display='none'"><span>${it.title}</span></div>`).join("") +
+      `</div>`;
+    rowsEl.appendChild(d);
+  });
+
+  // ----- POP-UP -----
+  const modal = document.getElementById("modal");
+  const mVideo = document.getElementById("mVideo");
+  const mImg = document.getElementById("mImg");
+  let current = null;
+  rowsEl.addEventListener("click", e => {
+    const c = e.target.closest(".card");
+    if(!c) return;
+    const r = rows[c.dataset.r], it = r.items[c.dataset.i];
+    current = it;
+    mImg.src = it.src; mImg.style.display = "block";
+    mVideo.style.display = "none"; mVideo.pause();
+    document.getElementById("mTitle").textContent = it.title;
+    document.getElementById("mDesc").textContent = it.desc;
+    document.getElementById("mRow").textContent = r.title;
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    document.getElementById("heroVideo").pause();
+  });
+  function closeModal(){
+    modal.classList.remove("open");
+    mVideo.pause();
+    document.body.style.overflow = "";
+    if(!hv.muted || hv.paused) hv.play().catch(()=>{});
+  }
+  document.getElementById("mClose").onclick = closeModal;
+  modal.addEventListener("click", e => { if(e.target === modal) closeModal(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape") closeModal(); });
+  document.getElementById("mPlay").onclick = () => {
+    if(current && current.video){
+      mImg.style.display = "none";
+      mVideo.src = current.video; mVideo.style.display = "block";
+      mVideo.play();
+    }
+  };
+
+  // ----- SCREEN SWITCHING -----
+  function show(id){
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    window.scrollTo(0,0);
+  }
+
+  const hv = document.getElementById("heroVideo");
+  const soundBtn = document.getElementById("soundBtn");
+  soundBtn.onclick = () => { hv.muted = !hv.muted; soundBtn.textContent = hv.muted ? "\uD83D\uDD07" : "\uD83D\uDD0A"; };
+
+  // Intro -> profiles
+  const iv = document.getElementById("introVideo");
+  const fb = document.getElementById("introFallback");
+  let introDone = false;
+  function endIntro(){ if(introDone) return; introDone = true; show("profiles"); }
+  iv.addEventListener("loadeddata", () => { iv.style.display = "block"; fb.style.display = "none"; });
+  iv.addEventListener("ended", endIntro);
+  iv.addEventListener("error", () => {});
+  document.getElementById("startBtn").onclick = () => {
+    show("intro");
+    iv.muted = false;
+    iv.play().catch(() => {});
+    setTimeout(() => { if(iv.style.display !== "block") endIntro(); }, 3200); // fallback animation length
+  };
+  document.getElementById("skip").onclick = () => { iv.pause(); endIntro(); };
+
+  // Profiles -> home
+  document.querySelectorAll(".user").forEach(u => {
+    u.onclick = () => {
+      const av = document.getElementById("navAvatar");
+      av.className = "mini " + u.dataset.cls;
+      av.textContent = u.dataset.name === "Shreyuuu" ? "S" : u.dataset.name.replace("User ","U");
+      show("home");
+      hv.muted = false;               // play WITH sound (a click just happened, so the browser allows it)
+      hv.play().catch(() => {});
+      soundBtn.textContent = "\uD83D\uDD0A";
+    };
+  });
+
+  // Hide placeholder if hero video loads
+  hv.addEventListener("loadeddata", () => document.getElementById("heroPh").style.display = "none");
+
+  // Navbar turns solid on scroll
+  window.addEventListener("scroll", () => {
+    document.getElementById("nav").classList.toggle("solid", window.scrollY > 40);
+  });
+</script>
+</body>
+</html>
