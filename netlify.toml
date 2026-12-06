@@ -1,0 +1,18 @@
+# Plain static HTML site: no framework, no package manager, no build step.
+[build]
+  publish = "."
+  command = ""
+
+# The page is named "index (1).html", so Netlify has no index.html to serve at "/".
+# Serve it at the root without renaming the file.
+[[redirects]]
+  from = "/"
+  to = "/index (1).html"
+  status = 200
+  force = true
+
+# The page loads photos from "images/N.jpeg", but they live at the repository root.
+[[redirects]]
+  from = "/images/*"
+  to = "/:splat"
+  status = 200
